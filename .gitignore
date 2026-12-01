@@ -1,0 +1,23 @@
+# build artifacts
+/bin/
+/dist/
+site-scout
+site-scout.exe
+*.exe
+
+# local data
+*.db
+*.db-shm
+*.db-wal
+/data/
+
+# lighthouse temp
+.lighthouse/
+*.report.html
+*.report.json
+
+# editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
