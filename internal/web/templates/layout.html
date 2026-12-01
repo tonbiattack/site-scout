@@ -1,0 +1,30 @@
+{{define "layout"}}<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}} · site-scout</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/htmx.min.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">site-scout<span class="ver">v{{.Version}}</span></a>
+  <nav>
+    <a href="/" class="{{if eq .Active "dashboard"}}on{{end}}">概要</a>
+    <a href="/sites" class="{{if eq .Active "sites"}}on{{end}}">サイト</a>
+    <a href="/collect" class="{{if eq .Active "collect"}}on{{end}}">収集</a>
+    <a href="/import" class="{{if eq .Active "import"}}on{{end}}">インポート</a>
+    <a href="/jobs" class="{{if eq .Active "jobs"}}on{{end}}">診断{{if gt .Running 0}}<span class="badge">{{.Running}}</span>{{end}}</a>
+  </nav>
+</header>
+<main class="wrap">
+  {{if .Flash}}<p class="flash {{.FlashKind}}">{{.Flash}}</p>{{end}}
+  {{template "content" .}}
+</main>
+<footer class="foot">
+  <p>公開ページのみを対象に、各サイト 1 回・低頻度で取得します。認証やアクセス制限の回避は行いません。</p>
+  <p>スコアの算出根拠は <a href="/export?format=md">Markdown エクスポート</a> と README に記載しています。OSM 由来のデータは © OpenStreetMap contributors（ODbL）。</p>
+</footer>
+</body>
+</html>{{end}}

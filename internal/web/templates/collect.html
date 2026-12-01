@@ -1,0 +1,100 @@
+{{define "content"}}
+<section class="hero">
+  <h1>候補を集める</h1>
+  <p class="muted">有料 API やキーは使いません。取得元ごとの規約を確認してから実行してください。</p>
+</section>
+
+<nav class="tabs">
+  {{range .Providers}}
+  <a class="tab {{if .Current}}on{{end}}" href="/collect?p={{.Name}}">{{.Label}}</a>
+  {{end}}
+</nav>
+
+<section class="panel">
+  <h2>{{.Current.Label}}</h2>
+  <p class="muted">{{.Current.Description}}</p>
+  <p class="notice">{{.Current.Notice}}</p>
+
+  {{if .Err}}<p class="flash error">取得できませんでした: {{.Err}}</p>{{end}}
+
+  <form method="post" action="/collect" class="form">
+    <input type="hidden" name="provider" value="{{.Current.Name}}">
+
+    {{if .Current.Has "instance"}}
+    <label>インスタンス URL
+      <input type="url" name="instance" value="{{.Values.instance}}" placeholder="http://localhost:8888" required>
+    </label>
+    {{end}}
+
+    {{if .Current.Has "region"}}
+    <label>地域
+      <input type="text" name="region" value="{{.Values.region}}" placeholder="東京都渋谷区" required>
+    </label>
+    {{end}}
+
+    {{if .Current.Has "industry"}}
+    <label>業種
+      <input type="text" name="industry" value="{{.Values.industry}}" placeholder="飲食 / 美容室 / 歯科 など">
+    </label>
+    {{end}}
+
+    {{if .Current.Has "keyword"}}
+    <label>キーワード
+      <input type="text" name="keyword" value="{{.Values.keyword}}" placeholder="任意。名称の絞り込みに使います">
+    </label>
+    {{end}}
+
+    {{if .Current.Has "urls"}}
+    <label>URL（1 行に 1 件）
+      <textarea name="urls" rows="6" placeholder="https://example.com&#10;example.org">{{.Values.urls}}</textarea>
+    </label>
+    {{end}}
+
+    {{if .Current.Has "csv"}}
+    <label>CSV ファイル
+      <input type="file" name="csv" accept=".csv,text/csv">
+      <span class="muted small">url 列（または 1 列目）を読みます。文字コードは UTF-8 / Shift_JIS に対応。</span>
+    </label>
+    {{end}}
+
+    {{if .Current.Has "limit"}}
+    <label>取得件数の上限
+      <input type="number" name="limit" value="{{.Values.limit}}" min="1" max="500" class="tiny">
+    </label>
+    {{end}}
+
+    <div class="actions">
+      <button class="btn primary" type="submit">候補を取得</button>
+      <a class="btn" href="/sites">サイト一覧へ</a>
+    </div>
+  </form>
+</section>
+
+{{if .Candidates}}
+<section class="panel">
+  <h2>取得結果 <span class="muted small">{{len .Candidates}} 件</span></h2>
+  <form method="post" action="/collect/import">
+    <input type="hidden" name="token" value="{{.Token}}">
+    <div class="bulk">
+      <button class="btn primary" type="submit">チェックした候補を取り込む</button>
+      <span class="muted small">取り込んだサイトは「サイト一覧」に追加され、まだ診断は実行されません。</span>
+    </div>
+    <div class="tablewrap">
+      <table class="grid">
+        <thead><tr><th class="check"></th><th>サイト</th><th>名称</th><th>参照</th></tr></thead>
+        <tbody>
+        {{range $i, $c := .Candidates}}
+          <tr>
+            <td class="check"><input type="checkbox" name="pick" value="{{$i}}" checked aria-label="{{$c.URL}} を選択"></td>
+            <td class="url">{{$c.URL}}</td>
+            <td>{{if $c.Name}}{{$c.Name}}{{else}}<span class="muted">—</span>{{end}}</td>
+            <td class="muted small">{{$c.Source}}{{if $c.SourceRef}} · {{$c.SourceRef}}{{end}}</td>
+          </tr>
+        {{end}}
+        </tbody>
+      </table>
+    </div>
+  </form>
+</section>
+{{end}}
+{{end}}

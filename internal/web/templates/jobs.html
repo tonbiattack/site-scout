@@ -1,0 +1,19 @@
+{{define "content"}}
+<section class="hero">
+  <h1>診断ジョブ <span class="muted small">{{.List.Active}} 件実行中</span></h1>
+  <div class="actions">
+    <form method="post" action="/jobs/cancel" class="inline">
+      <button class="btn danger" type="submit">すべてキャンセル</button>
+    </form>
+    <a class="btn" href="/sites">サイト一覧へ</a>
+  </div>
+</section>
+
+<p class="muted small">2 秒ごとに自動更新します。キャンセルしても、そこまでの取得結果は破棄されます。</p>
+
+<section class="panel">
+  <div id="job-list" hx-get="/jobs/list" hx-trigger="every 2s" hx-swap="innerHTML">
+    {{template "job_list" .List}}
+  </div>
+</section>
+{{end}}
