@@ -1,0 +1,38 @@
+{{define "content"}}
+<section class="hero">
+  <h1>インポート</h1>
+  <p class="muted">URL を貼り付けるか、CSV を読み込んでサイトを登録します。重複は自動でまとめます。</p>
+</section>
+
+{{if .Result}}<p class="flash ok">{{.Result}}</p>{{end}}
+{{if .Failed}}
+<div class="flash warn">
+  <p>次の URL は登録できませんでした:</p>
+  <ul>{{range .Failed}}<li>{{.}}</li>{{end}}</ul>
+</div>
+{{end}}
+
+<section class="panel">
+  <form method="post" action="/import" enctype="multipart/form-data" class="form">
+    <label>URL（1 行に 1 件）
+      <textarea name="urls" rows="10" placeholder="https://example.com&#10;https://example.org/">{{.URLText}}</textarea>
+    </label>
+    <label>CSV ファイル（任意）
+      <input type="file" name="csv" accept=".csv,text/csv">
+      <span class="muted small">url / website / サイト 列、または 1 列目を URL として読みます。</span>
+    </label>
+    <div class="actions">
+      <button class="btn primary" type="submit">登録する</button>
+      <a class="btn" href="/sites">サイト一覧へ</a>
+    </div>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>CSV の形式</h2>
+  <pre class="code">url,name
+https://example.com,サンプル商店
+https://example.org,テスト工務店</pre>
+  <p class="muted small">ヘッダーが無い場合は 1 列目を URL として扱います。UTF-8 と Shift_JIS の両方を自動判定します。</p>
+</section>
+{{end}}

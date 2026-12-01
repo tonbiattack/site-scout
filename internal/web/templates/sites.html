@@ -1,0 +1,93 @@
+{{define "content"}}
+<section class="hero">
+  <h1>サイト一覧 <span class="muted small">{{.Total}} 件</span></h1>
+  <div class="actions">
+    <a class="btn" href="{{.ExportCSV}}">CSV</a>
+    <a class="btn" href="{{.ExportJSON}}">JSON</a>
+    <a class="btn" href="{{.ExportMD}}">Markdown</a>
+  </div>
+</section>
+
+<form class="filters" method="get" action="/sites">
+  <label>検索 <input type="search" name="q" value="{{.Form.Query}}" placeholder="URL・ホスト・名称"></label>
+  <label>状態
+    <select name="status">
+      <option value="">すべて</option>
+      <option value="none" {{if eq .Form.Status "none"}}selected{{end}}>未診断</option>
+      <option value="ok" {{if eq .Form.Status "ok"}}selected{{end}}>診断済み</option>
+      <option value="unreachable" {{if eq .Form.Status "unreachable"}}selected{{end}}>取得失敗</option>
+      <option value="error" {{if eq .Form.Status "error"}}selected{{end}}>エラー</option>
+      <option value="canceled" {{if eq .Form.Status "canceled"}}selected{{end}}>キャンセル</option>
+    </select>
+  </label>
+  <label>取得元
+    <select name="source">
+      <option value="">すべて</option>
+      {{range .Sources}}
+      <option value="{{.}}" {{if eq $.Form.Source .}}selected{{end}}>{{.}}</option>
+      {{end}}
+    </select>
+  </label>
+  <label>スコア <input type="number" name="min" value="{{.Form.Min}}" min="0" max="100" placeholder="下限" class="tiny"> 〜
+    <input type="number" name="max" value="{{.Form.Max}}" min="0" max="100" placeholder="上限" class="tiny"></label>
+  <label>並び順
+    <select name="sort">
+      <option value="" {{if eq .Form.Sort ""}}selected{{end}}>更新が新しい順</option>
+      <option value="score" {{if eq .Form.Sort "score"}}selected{{end}}>スコア</option>
+      <option value="host" {{if eq .Form.Sort "host"}}selected{{end}}>ホスト名</option>
+      <option value="url" {{if eq .Form.Sort "url"}}selected{{end}}>URL</option>
+      <option value="runs" {{if eq .Form.Sort "runs"}}selected{{end}}>診断回数</option>
+    </select>
+  </label>
+  <button class="btn primary" type="submit">絞り込む</button>
+  <a class="btn" href="/sites">リセット</a>
+</form>
+
+{{if .Rows}}
+<form method="post" action="/sites/diagnose">
+  {{template "filter_hidden" .}}
+  <div class="bulk">
+    <button class="btn primary" type="submit">チェックしたサイトを診断</button>
+    <button class="btn danger" type="submit" formaction="/sites/delete">削除</button>
+    <span class="muted small">フィルタに一致するすべてを診断することもできます。</span>
+    <button class="btn" type="submit" name="scope" value="filter">この条件の全件を診断</button>
+  </div>
+
+  <div class="tablewrap">
+    <table class="grid">
+      <thead>
+        <tr>
+          <th class="check"><input type="checkbox" class="checkall" aria-label="すべて選択"></th>
+          <th>サイト</th><th>取得元</th><th>状態</th><th>スコア</th><th>評価</th><th>応答</th><th>診断日時</th>
+        </tr>
+      </thead>
+      <tbody>
+      {{range .Rows}}
+        <tr>
+          <td class="check"><input type="checkbox" name="site_id" value="{{.ID}}" aria-label="{{.Host}} を選択"></td>
+          <td>
+            <a href="/sites/{{.ID}}">{{if .Name}}{{.Name}}{{else}}{{.Host}}{{end}}</a>
+            <br><span class="muted small">{{.URL}}</span>
+          </td>
+          <td><span class="src">{{.Source}}</span></td>
+          <td><span class="st {{.RunStatusClass}}">{{.RunStatusLabel}}</span></td>
+          <td>{{if .Run}}<span class="score {{gradeClass .Grade}}">{{.ScoreText}}</span>{{else}}<span class="muted">—</span>{{end}}</td>
+          <td>{{if .Grade}}{{.Grade}}{{else}}<span class="muted">—</span>{{end}}</td>
+          <td class="num">{{.ElapsedText}}</td>
+          <td class="num">{{fmtTime .Updated}}</td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+  </div>
+</form>
+
+<nav class="pager">
+  {{if .PrevURL}}<a class="btn small" href="{{.PrevURL}}">← 前へ</a>{{end}}
+  <span>{{.Page}} / {{.Pages}} ページ</span>
+  {{if .NextURL}}<a class="btn small" href="{{.NextURL}}">次へ →</a>{{end}}
+</nav>
+{{else}}
+<p class="muted">条件に一致するサイトがありません。</p>
+{{end}}
+{{end}}

@@ -1,0 +1,50 @@
+{{define "job_list"}}
+{{if .Empty}}
+<p class="muted">まだジョブはありません。「サイト」から診断を実行してください。</p>
+{{else}}
+<div class="tablewrap">
+<table class="grid">
+  <thead>
+    <tr><th>サイト</th><th>状態</th><th>スコア</th><th>所要</th><th class="right">操作</th></tr>
+  </thead>
+  <tbody>
+  {{range .Jobs}}
+    <tr>
+      <td>
+        <a href="/sites/{{.SiteID}}">{{.Host}}</a>
+        <br><span class="muted small">{{.URL}}</span>
+      </td>
+      <td>
+        <span class="st {{.Status}}">{{.StatusLabel}}</span>
+        {{if .Error}}<br><span class="muted small">{{.Error}}</span>{{end}}
+      </td>
+      <td>
+        {{if .Score}}<span class="score {{gradeClass .Grade}}">{{.Score}}</span>{{else}}<span class="muted">—</span>{{end}}
+      </td>
+      <td class="num">{{.Elapsed}}</td>
+      <td class="right">
+        {{if .Active}}
+        <form method="post" action="/jobs/{{.ID}}/cancel" class="inline">
+          <button class="btn small danger" type="submit">キャンセル</button>
+        </form>
+        {{else if .RunID}}
+        <a class="btn small" href="/sites/{{.SiteID}}?run={{.RunID}}">結果</a>
+        {{end}}
+      </td>
+    </tr>
+  {{end}}
+  </tbody>
+</table>
+</div>
+{{end}}
+{{end}}
+
+{{define "filter_hidden"}}
+{{if .Form.Query}}<input type="hidden" name="q" value="{{.Form.Query}}">{{end}}
+{{if .Form.Status}}<input type="hidden" name="status" value="{{.Form.Status}}">{{end}}
+{{if .Form.Source}}<input type="hidden" name="source" value="{{.Form.Source}}">{{end}}
+{{if .Form.Min}}<input type="hidden" name="min" value="{{.Form.Min}}">{{end}}
+{{if .Form.Max}}<input type="hidden" name="max" value="{{.Form.Max}}">{{end}}
+{{if .Form.Sort}}<input type="hidden" name="sort" value="{{.Form.Sort}}">{{end}}
+{{if .Form.Order}}<input type="hidden" name="order" value="{{.Form.Order}}">{{end}}
+{{end}}

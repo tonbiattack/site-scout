@@ -1,0 +1,90 @@
+{{define "content"}}
+<section class="hero">
+  <h1>概要</h1>
+  <p class="muted">収集したサイトの状態と、直近の診断ジョブをまとめて表示します。</p>
+  <div class="actions">
+    <a class="btn primary" href="/collect">候補を集める</a>
+    <a class="btn" href="/import">URL を直接インポート</a>
+    <form method="post" action="/sites/diagnose" class="inline">
+      <input type="hidden" name="scope" value="all">
+      <button class="btn" type="submit">全サイトを診断</button>
+    </form>
+    <a class="btn" href="/export?format=csv">CSV エクスポート</a>
+    <a class="btn" href="/export?format=md">Markdown レポート</a>
+  </div>
+</section>
+
+<section class="cards">
+  <div class="card"><span class="k">登録サイト</span><span class="v">{{.Stats.TotalSites}}</span></div>
+  <div class="card"><span class="k">診断済み</span><span class="v">{{.Stats.Diagnosed}}</span></div>
+  <div class="card"><span class="k">取得失敗</span><span class="v warn">{{.Stats.Unreachable}}</span></div>
+  <div class="card"><span class="k">未診断</span><span class="v">{{.Stats.NeverRun}}</span></div>
+  <div class="card"><span class="k">平均スコア</span><span class="v">{{printf "%.0f" .Stats.AvgScore}}</span></div>
+  <div class="card"><span class="k">診断回数</span><span class="v">{{.Stats.TotalRuns}}</span></div>
+</section>
+
+<div class="cols">
+  <section class="panel">
+    <h2>診断ジョブ <span class="muted small">（{{.JobList.Active}} 件実行中）</span></h2>
+    <p class="muted small">2 秒ごとに自動更新します。</p>
+    <div id="job-list" hx-get="/jobs/list" hx-trigger="every 2s" hx-swap="innerHTML">
+      {{template "job_list" .JobList}}
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>よくある問題 <span class="muted small">（最新診断の集計）</span></h2>
+    {{if .Stats.TopIssues}}
+    <ul class="issues">
+      {{range .Stats.TopIssues}}
+      <li>
+        <span class="sev {{sevClass .Severity}}">{{.Severity}}</span>
+        <span>{{.Title}}</span>
+        <span class="muted small">{{catLabel .Category}}</span>
+        <span class="count">{{.Count}}</span>
+      </li>
+      {{end}}
+    </ul>
+    {{else}}
+    <p class="muted">まだ診断結果がありません。</p>
+    {{end}}
+  </section>
+</div>
+
+<section class="panel">
+  <h2>最近追加したサイト</h2>
+  {{if .Recent}}
+  <div class="tablewrap">
+    <table class="grid">
+      <thead><tr><th>サイト</th><th>取得元</th><th>状態</th><th>スコア</th><th>診断日時</th></tr></thead>
+      <tbody>
+      {{range .Recent}}
+        <tr>
+          <td><a href="/sites/{{.ID}}">{{if .Name}}{{.Name}}{{else}}{{.Host}}{{end}}</a><br><span class="muted small">{{.URL}}</span></td>
+          <td><span class="src">{{.Source}}</span></td>
+          <td><span class="st {{.RunStatusClass}}">{{.RunStatusLabel}}</span></td>
+          <td>{{if .Run}}{{.ScoreText}}{{else}}<span class="muted">—</span>{{end}}</td>
+          <td class="num">{{fmtTime .Updated}}</td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+  </div>
+  <p><a href="/sites">すべてのサイトを見る →</a></p>
+  {{else}}
+  <p class="muted">まだサイトがありません。<a href="/collect">候補を集める</a> か <a href="/import">URL をインポート</a> してください。</p>
+  {{end}}
+</section>
+
+<section class="panel">
+  <h2>収集元</h2>
+  <div class="providers">
+    {{range .Providers}}
+    <a class="provider" href="/collect?p={{.Name}}">
+      <strong>{{.Label}}</strong>
+      <span class="muted small">{{.Description}}</span>
+    </a>
+    {{end}}
+  </div>
+</section>
+{{end}}

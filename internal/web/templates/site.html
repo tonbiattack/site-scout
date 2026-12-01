@@ -1,0 +1,133 @@
+{{define "content"}}
+<section class="detail-head">
+  <div>
+    <h1>{{if .Site.Name}}{{.Site.Name}}{{else}}{{.Site.Host}}{{end}}</h1>
+    <p class="muted"><a href="{{.Site.URL}}" rel="noreferrer noopener" target="_blank">{{.Site.URL}}</a></p>
+    <p class="muted small">
+      取得元 <span class="src">{{.Site.Source}}</span>
+      {{if .Site.SourceRef}}· {{.Site.SourceRef}}{{end}}
+      · 初回 {{fmtTime .Site.FirstSeenAt}}
+    </p>
+  </div>
+  <div class="actions">
+    <form method="post" action="/sites/{{.Site.ID}}/diagnose" class="inline">
+      <button class="btn primary" type="submit">再診断</button>
+    </form>
+    <a class="btn" href="/export?format=md&q={{.Site.Host}}">このドメインを Markdown 出力</a>
+  </div>
+</section>
+
+{{if .Run}}
+<section class="summary">
+  <div class="score-block">
+    {{if .Run.Score}}
+      <span class="score big {{gradeClass .Run.Grade}}">{{.Run.Score}}</span>
+      <span class="grade">評価 {{.Run.Grade}}</span>
+    {{else}}
+      <span class="score big">—</span>
+      <span class="grade">スコアなし</span>
+    {{end}}
+    <span class="st {{runClass .Run.Status}}">{{.Run.Status.Label}}</span>
+    {{if .Run.Error}}<p class="err">{{.Run.Error}}</p>{{end}}
+  </div>
+  <dl class="facts">
+    <div><dt>HTTP</dt><dd>{{if .Run.HTTPStatus}}{{.Run.HTTPStatus}}{{else}}—{{end}}</dd></div>
+    <div><dt>応答時間</dt><dd>{{dur .Run.ElapsedMS}}</dd></div>
+    <div><dt>診断日時</dt><dd>{{fmtTime .Run.StartedAt}}</dd></div>
+    <div><dt>リダイレクト</dt><dd>{{if .Run.FinalURL}}{{if ne .Run.FinalURL .Site.URL}}{{.Run.FinalURL}}{{else}}なし{{end}}{{else}}—{{end}}</dd></div>
+    <div><dt>証明書期限</dt><dd>{{if .Run.TLSExpiresAt}}{{fmtTime .Run.TLSExpiresAt}}{{else}}—{{end}}</dd></div>
+  </dl>
+</section>
+
+{{if .Categories}}
+<section class="panel">
+  <h2>カテゴリ別スコア</h2>
+  <div class="cat-bars">
+    {{range .Categories}}
+    <div class="cat-bar">
+      <span class="label">{{.Label}}</span>
+      <span class="track"><span class="fill" style="width: {{.Score}}%"></span></span>
+      <span class="num">{{.Score}}</span>
+    </div>
+    {{end}}
+  </div>
+</section>
+{{end}}
+
+{{range .Groups}}
+<section class="panel">
+  <h2>{{.Label}}
+    {{if .Fails}}<span class="st fail">{{.Fails}} 件不合格</span>{{end}}
+    {{if .Warns}}<span class="st warn">{{.Warns}} 件要改善</span>{{end}}
+  </h2>
+  <div class="tablewrap">
+    <table class="grid findings">
+      <thead><tr><th>項目</th><th>判定</th><th>重要度</th><th>重み</th><th>根拠</th></tr></thead>
+      <tbody>
+      {{range .Findings}}
+        <tr>
+          <td>
+            <strong>{{.Title}}</strong>
+            <br><span class="muted small">{{.Message}}</span>
+          </td>
+          <td><span class="tag {{.Status}}">{{.Status.Label}}</span></td>
+          <td><span class="sev {{sevClass .Severity}}">{{.Severity}}</span></td>
+          <td class="num">{{.Weight}}</td>
+          <td class="ev">{{if .Evidence}}{{.Evidence}}{{else}}<span class="muted">—</span>{{end}}</td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+  </div>
+</section>
+{{end}}
+
+{{if .Links}}
+<section class="panel">
+  <h2>リンク切れ確認</h2>
+  <div class="tablewrap">
+    <table class="grid">
+      <thead><tr><th>URL</th><th>HTTP</th><th>結果</th></tr></thead>
+      <tbody>
+      {{range .Links}}
+        <tr>
+          <td class="url">{{.URL}}</td>
+          <td class="num">{{.Status}}</td>
+          <td>{{if .OK}}<span class="tag pass">OK</span>{{else}}<span class="tag fail">NG</span> <span class="muted small">{{.Note}}</span>{{end}}</td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+  </div>
+</section>
+{{end}}
+
+{{else}}
+<p class="callout">まだ診断していません。「再診断」を押すと取得と診断を実行します。</p>
+{{end}}
+
+<section class="panel">
+  <h2>診断履歴</h2>
+  {{if .Runs}}
+  <div class="tablewrap">
+    <table class="grid">
+      <thead><tr><th>日時</th><th>状態</th><th>スコア</th><th>HTTP</th><th>所要</th><th></th></tr></thead>
+      <tbody>
+      {{range .Runs}}
+        <tr>
+          <td class="num">{{fmtTime .StartedAt}}</td>
+          <td><span class="st {{runClass .Status}}">{{.Status.Label}}</span></td>
+          <td>{{if .Score}}<span class="score {{gradeClass .Grade}}">{{.Score}}</span>{{else}}<span class="muted">—</span>{{end}}</td>
+          <td class="num">{{if .HTTPStatus}}{{.HTTPStatus}}{{else}}—{{end}}</td>
+          <td class="num">{{dur .ElapsedMS}}</td>
+          <td class="right"><a class="btn small" href="/sites/{{$.Site.ID}}?run={{.ID}}">表示</a></td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+  <p class="muted">履歴はありません。</p>
+  {{end}}
+</section>
+{{end}}
